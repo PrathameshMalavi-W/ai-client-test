@@ -1,0 +1,27 @@
+
+> ucp-angular-client@0.0.0 start
+> ng serve --host 0.0.0.0 --port 4300
+
+
+Warning: This is a simple server for use in testing or debugging Angular applications
+locally. It hasn't been reviewed for security issues.
+
+Binding this server to an open connection can result in compromising your application or
+computer. Using a different host than the one passed to the "--host" flag might result in
+websocket connection issues.
+    
+❯ Building...
+✔ Building...
+Initial chunk files | Names         |  Raw size
+main.js             | main          | 110.88 kB | 
+styles.css          | styles        |  95 bytes | 
+
+                    | Initial total | 110.97 kB
+
+Application bundle generation complete. [6.476 seconds] - 2026-06-28T18:26:12.950Z
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  ➜  Local:   http://localhost:4300/
+  ➜  Network: http://10.255.255.254:4300/
+  ➜  Network: http://172.23.249.41:4300/

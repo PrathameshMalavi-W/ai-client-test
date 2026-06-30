@@ -1,0 +1,333 @@
+<div class="app-shell">
+  <header class="header">
+    <div class="brand">
+      <div class="brand-mark">UC</div>
+      <div>
+        <p class="eyebrow">Mock AI Client</p>
+        <h1>Universal Commerce Playground</h1>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <label class="api-key-input">
+        <span>Gemini API Key</span>
+        <input
+          type="password"
+          autocomplete="off"
+          spellcheck="false"
+          [ngModel]="runtimeConfig.geminiApiKey()"
+          (ngModelChange)="updateGeminiApiKey($event)"
+          placeholder="Paste a Gemini API key for REST orchestration" />
+      </label>
+
+      <label class="merchant-picker">
+        <span>Merchant</span>
+        <select [value]="registry.activeMerchant().id" (change)="onMerchantChange($event)">
+          <option *ngFor="let merchant of registry.merchants()" [value]="merchant.id">
+            {{ merchant.name }}
+          </option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <div class="main-grid">
+    <section class="chat-panel">
+      <div class="chat-scroll">
+        <div class="message assistant welcome">
+          <div class="avatar">AI</div>
+          <div class="content-stack">
+            <div class="bubble">
+              This client acts like a UCP platform client: it discovers merchant capabilities,
+              sends its platform profile in the `UCP-Agent` header, and renders catalog, checkout,
+              fulfillment, and payment UI directly from merchant UCP responses.
+            </div>
+          </div>
+        </div>
+
+        <div *ngFor="let message of agent.messages()" class="message" [ngClass]="message.role">
+          <div class="avatar">
+            {{ message.role === 'user' ? 'You' : message.role === 'system' ? 'Sys' : 'AI' }}
+          </div>
+
+          <div class="content-stack">
+            <div *ngIf="message.content" class="bubble">
+              {{ message.content }}
+            </div>
+
+            <div *ngIf="message.products?.length" class="product-rail">
+              <article *ngFor="let product of message.products" class="product-card">
+                <img [src]="productImage(product)" [alt]="product.title" />
+                <div class="product-body">
+                  <div>
+                    <h3>{{ product.title }}</h3>
+                    <p class="brand-text">{{ product.brand }}</p>
+                    <p class="description">{{ product.description }}</p>
+                  </div>
+
+                  <div class="product-footer">
+                    <div>
+                      <p class="price">{{ formatCurrency(product.price, product.currency) }}</p>
+                      <span class="availability">{{ availabilityLabel(product) }}</span>
+                    </div>
+
+                    <button
+                      type="button"
+                      (click)="addToCheckout(product)"
+                      [disabled]="availabilityLabel(product) !== 'In Stock'">
+                      Add to Checkout
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <section *ngIf="message.checkout as checkout" class="checkout-card">
+              <div class="checkout-header">
+                <div>
+                  <p class="eyebrow">Checkout</p>
+                  <h3>{{ checkout.status === 'completed' ? 'Order Confirmed' : 'Checkout Summary' }}</h3>
+                </div>
+                <span class="status-pill">{{ checkout.status }}</span>
+              </div>
+
+              <div class="checkout-items">
+                <article *ngFor="let lineItem of checkout.line_items" class="checkout-item">
+                  <img [src]="checkoutItemImage(lineItem)" [alt]="lineItem.item.title" />
+                  <div class="checkout-item-copy">
+                    <h4>{{ lineItem.item.title }}</h4>
+                    <p>Qty {{ lineItem.quantity }}</p>
+                  </div>
+                  <strong>{{ formatCurrency(lineItemTotal(lineItem), checkout.currency) }}</strong>
+                </article>
+              </div>
+
+              <div class="totals">
+                <div class="total-row" *ngFor="let total of checkout.totals">
+                  <span>{{ total.display_text || total.type }}</span>
+                  <strong>{{ formatCurrency(total.amount, checkout.currency) }}</strong>
+                </div>
+              </div>
+
+              <p class="checkout-id">Checkout ID: {{ checkout.id }}</p>
+
+              <div *ngIf="checkout.messages?.length" class="checkout-messages">
+                <p *ngFor="let checkoutMessage of checkout.messages">
+                  {{ checkoutMessage.content || checkoutMessage.code || 'Merchant message' }}
+                </p>
+              </div>
+
+              <section
+                *ngIf="checkout.fulfillment?.methods?.length"
+                class="fulfillment-panel">
+                <div *ngFor="let method of checkout.fulfillment?.methods" class="fulfillment-method">
+                  <div *ngIf="method.destinations?.length">
+                    <p class="fulfillment-title">Select fulfillment destination</p>
+                    <div class="selection-list">
+                      <button
+                        *ngFor="let destination of method.destinations"
+                        type="button"
+                        class="selection-chip"
+                        [class.active]="destination.id === method.selected_destination_id"
+                        (click)="selectDestination(checkout, method.id, destination.id)">
+                        {{ destinationLabel(destination) }}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div *ngFor="let group of method.groups" class="fulfillment-group">
+                    <p class="fulfillment-title">Select shipping option</p>
+                    <div class="selection-list">
+                      <button
+                        *ngFor="let option of group.options"
+                        type="button"
+                        class="selection-chip"
+                        [class.active]="option.id === group.selected_option_id"
+                        (click)="selectOption(checkout, method.id, group.id, option.id)">
+                        {{ option.title }}
+                        <span *ngIf="option.totals?.length">
+                          · {{ formatCurrency(optionTotal(option), checkout.currency) }}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <div class="checkout-actions">
+                <a
+                  *ngIf="checkout.continue_url"
+                  [href]="checkout.continue_url"
+                  target="_blank"
+                  rel="noreferrer">
+                  Go to Checkout
+                </a>
+
+                <button
+                  *ngIf="checkout.status !== 'completed'"
+                  type="button"
+                  class="primary"
+                  (click)="beginPayment(checkout)">
+                  {{ startPaymentLabel(checkout) }}
+                </button>
+              </div>
+
+              <a
+                *ngIf="checkout.order?.permalink_url"
+                [href]="checkout.order?.permalink_url || '#'"
+                target="_blank"
+                rel="noreferrer"
+                class="order-link">
+                View Order
+              </a>
+            </section>
+
+            <section *ngIf="message.paymentMethods?.length" class="payment-card">
+              <div class="payment-header">
+                <p class="eyebrow">Mock Payment</p>
+                <h3>Select a payment instrument</h3>
+              </div>
+
+              <button
+                *ngFor="let paymentMethod of message.paymentMethods"
+                type="button"
+                class="payment-option"
+                (click)="payWithMethod(message.paymentCheckoutId, paymentMethod)">
+                <span>{{ paymentMethodLabel(paymentMethod) }}</span>
+                <small>{{ paymentMethod.type | uppercase }}</small>
+              </button>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <input
+          type="text"
+          [(ngModel)]="userInput"
+          (keyup.enter)="sendMessage()"
+          placeholder="Ask for products, checkout, or payment..." />
+        <button type="button" (click)="sendMessage()" [disabled]="!userInput.trim()">
+          Send
+        </button>
+      </div>
+    </section>
+
+    <aside class="context-panel">
+      <section class="context-card" *ngIf="agent.currentProfile() as profile">
+        <div class="context-header success">
+          Merchant Profile: {{ registry.activeMerchant().name }}
+        </div>
+
+        <div class="context-body">
+          <p><strong>UCP Version:</strong> {{ profile.version }}</p>
+
+          <div class="chip-block">
+            <p class="chip-title">Services</p>
+            <span *ngFor="let service of profile.services" class="chip chip-service">
+              {{ serviceLabel(service) }}
+            </span>
+          </div>
+
+          <div class="chip-block">
+            <p class="chip-title">Capabilities</p>
+            <span *ngFor="let capability of profile.capabilities" class="chip">
+              {{ capabilityLabel(capability) }}
+            </span>
+          </div>
+
+          <div class="chip-block" *ngIf="profile.paymentHandlers.length">
+            <p class="chip-title">Payment Handlers</p>
+            <span *ngFor="let handler of profile.paymentHandlers" class="chip chip-payment">
+              {{ paymentHandlerLabel(handler) }}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section class="context-card" *ngIf="agent.platformProfile() as profile">
+        <div class="context-header neutral">
+          Platform Profile
+        </div>
+
+        <div class="context-body">
+          <p><strong>Advertised URL:</strong> {{ agent.getPlatformProfileUrl() }}</p>
+          <p><strong>UCP Version:</strong> {{ profile.version }}</p>
+
+          <div class="chip-block" *ngIf="profile.capabilities.length">
+            <p class="chip-title">Platform Capabilities</p>
+            <span *ngFor="let capability of profile.capabilities" class="chip">
+              {{ capabilityLabel(capability) }}
+            </span>
+          </div>
+
+          <div class="chip-block" *ngIf="profile.paymentHandlers.length">
+            <p class="chip-title">Platform Payment Handlers</p>
+            <span *ngFor="let handler of profile.paymentHandlers" class="chip chip-payment">
+              {{ paymentHandlerLabel(handler) }}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section class="context-card" *ngIf="agent.currentProfile()">
+        <div class="context-header neutral">Negotiated Capabilities</div>
+        <div class="context-body">
+          <p>
+            The business is authoritative for capability negotiation, but this client also computes
+            the expected local intersection so it only drives capabilities both sides advertise.
+          </p>
+
+          <div class="chip-block" *ngIf="agent.negotiatedCapabilities().length; else noNegotiatedCapabilities">
+            <span *ngFor="let capability of agent.negotiatedCapabilities()" class="chip">
+              {{ capabilityLabel(capability) }}
+            </span>
+          </div>
+
+          <ng-template #noNegotiatedCapabilities>
+            <p>No mutually compatible UCP capabilities were found yet.</p>
+          </ng-template>
+        </div>
+      </section>
+
+      <section class="context-card" *ngIf="isDiscovering">
+        <div class="context-header pending">Discovering merchant profile...</div>
+      </section>
+
+      <section class="context-card" *ngIf="!agent.currentProfile() && !isDiscovering">
+        <div class="context-header error">Discovery failed</div>
+        <div class="context-body">
+          Make sure the merchant at {{ registry.activeMerchant().url }} is running and reachable from the browser.
+        </div>
+      </section>
+
+      <section class="context-card note" *ngIf="registry.activeMerchant().type === 'rest'">
+        <div class="context-header neutral">How The REST Client Behaves</div>
+        <div class="context-body">
+          <p>
+            The REST client now stays capability-driven: it discovers catalog, checkout, fulfillment,
+            and payment handler metadata from the merchant profile and uses those merchant responses as
+            the source of truth.
+          </p>
+          <p>
+            Checkout state lives on the merchant server. The client keeps a local snapshot so it can render
+            the latest checkout and send the next UCP update, including freeform delivery-address messages.
+          </p>
+        </div>
+      </section>
+
+      <section class="context-card note" *ngIf="registry.activeMerchant().type === 'a2a'">
+        <div class="context-header neutral">Why the A2A popup was missing</div>
+        <div class="context-body">
+          <p>
+            The old Angular flow called `/rpc` with a custom `chat` method, but the sample merchant expects A2A `message/send`
+            JSON-RPC plus the `UCP-Agent` profile header.
+          </p>
+          <p>
+            The client now follows the same structured `parts[]` flow as the sample React chat client.
+          </p>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>

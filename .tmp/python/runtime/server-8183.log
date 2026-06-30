@@ -1,0 +1,166 @@
+INFO:     Started server process [68656]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8183 (Press CTRL+C to quit)
+INFO:     127.0.0.1:44322 - "POST /catalog/search HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35834 - "GET /.well-known/ucp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36330 - "GET /.well-known/ucp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36330 - "POST /catalog/search HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35842 - "GET /.well-known/ucp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35254 - "OPTIONS /catalog/search HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35254 - "POST /catalog/search HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35254 - "OPTIONS /checkout-sessions HTTP/1.1" 200 OK
+I0628 23:55:53.181884 136869189203776 _client.py:1740] HTTP Request: GET http://localhost:4200/profile/agent_profile.json "HTTP/1.1 200 OK"
+W0628 23:55:53.183026 136869189203776 ucp_implementation.py:125] No webhook_url found in profile from http://localhost:4200/profile/agent_profile.json
+I0628 23:55:53.183908 136869189203776 checkout_service.py:154] Creating checkout session
+INFO:     127.0.0.1:35254 - "POST /checkout-sessions HTTP/1.1" 201 Created
+INFO:     127.0.0.1:35266 - "POST /catalog/search HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35266 - "OPTIONS /checkout-sessions/d7a13f50-ca5e-425c-89f5-68f378846135 HTTP/1.1" 200 OK
+I0628 23:56:15.319219 136869189203776 _client.py:1740] HTTP Request: GET http://localhost:4200/profile/agent_profile.json "HTTP/1.1 200 OK"
+W0628 23:56:15.322334 136869189203776 ucp_implementation.py:125] No webhook_url found in profile from http://localhost:4200/profile/agent_profile.json
+I0628 23:56:15.323070 136869189203776 checkout_service.py:389] Updating checkout session d7a13f50-ca5e-425c-89f5-68f378846135
+INFO:     127.0.0.1:35266 - "PUT /checkout-sessions/d7a13f50-ca5e-425c-89f5-68f378846135 HTTP/1.1" 200 OK
+I0628 23:56:23.696406 136869189203776 _client.py:1740] HTTP Request: GET http://localhost:4200/profile/agent_profile.json "HTTP/1.1 200 OK"
+W0628 23:56:23.697875 136869189203776 ucp_implementation.py:125] No webhook_url found in profile from http://localhost:4200/profile/agent_profile.json
+I0628 23:56:23.699836 136869189203776 checkout_service.py:389] Updating checkout session d7a13f50-ca5e-425c-89f5-68f378846135
+I0628 23:56:23.708313 136869189203776 checkout_service.py:450] Processing hierarchical fulfillment update for d7a13f50-ca5e-425c-89f5-68f378846135
+I0628 23:56:23.724849 136869189203776 checkout_service.py:465] Request has 1 methods
+INFO:     127.0.0.1:35268 - "PUT /checkout-sessions/d7a13f50-ca5e-425c-89f5-68f378846135 HTTP/1.1" 200 OK
+I0629 00:02:00.952556 136869189203776 _client.py:1740] HTTP Request: GET http://localhost:4200/profile/agent_profile.json "HTTP/1.1 200 OK"
+W0629 00:02:00.955293 136869189203776 ucp_implementation.py:125] No webhook_url found in profile from http://localhost:4200/profile/agent_profile.json
+I0629 00:02:00.955987 136869189203776 checkout_service.py:389] Updating checkout session d7a13f50-ca5e-425c-89f5-68f378846135
+I0629 00:02:00.978405 136869189203776 checkout_service.py:450] Processing hierarchical fulfillment update for d7a13f50-ca5e-425c-89f5-68f378846135
+I0629 00:02:00.983777 136869189203776 checkout_service.py:465] Request has 1 methods
+I0629 00:02:00.991912 136869189203776 checkout_service.py:1051] Calculating options for country: US (dest_id: addr_1)
+I0629 00:02:00.992117 136869189203776 checkout_service.py:1058] Available destinations in method method_1: ['addr_1 (US)', 'addr_2 (US)']
+INFO:     127.0.0.1:50332 - "PUT /checkout-sessions/d7a13f50-ca5e-425c-89f5-68f378846135 HTTP/1.1" 200 OK
+I0629 00:02:10.650678 136869189203776 _client.py:1740] HTTP Request: GET http://localhost:4200/profile/agent_profile.json "HTTP/1.1 200 OK"
+W0629 00:02:10.651959 136869189203776 ucp_implementation.py:125] No webhook_url found in profile from http://localhost:4200/profile/agent_profile.json
+I0629 00:02:10.652574 136869189203776 checkout_service.py:389] Updating checkout session d7a13f50-ca5e-425c-89f5-68f378846135
+I0629 00:02:10.659078 136869189203776 checkout_service.py:450] Processing hierarchical fulfillment update for d7a13f50-ca5e-425c-89f5-68f378846135
+I0629 00:02:10.661642 136869189203776 checkout_service.py:465] Request has 1 methods
+I0629 00:02:10.664894 136869189203776 checkout_service.py:1051] Calculating options for country: US (dest_id: addr_1)
+I0629 00:02:10.665026 136869189203776 checkout_service.py:1058] Available destinations in method method_1: ['addr_1 (US)', 'addr_2 (US)']
+INFO:     127.0.0.1:50336 - "PUT /checkout-sessions/d7a13f50-ca5e-425c-89f5-68f378846135 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50336 - "OPTIONS /checkout-sessions/d7a13f50-ca5e-425c-89f5-68f378846135/complete HTTP/1.1" 200 OK
+I0629 00:02:15.320706 136869189203776 checkout_service.py:624] Completing checkout session d7a13f50-ca5e-425c-89f5-68f378846135
+INFO:     127.0.0.1:50336 - "POST /checkout-sessions/d7a13f50-ca5e-425c-89f5-68f378846135/complete HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34706 - "GET /orders/4e7a7603-6662-46a1-bfc4-38e3ca1e3f98 HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:34706 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     127.0.0.1:43634 - "GET /.well-known/ucp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43644 - "GET /.well-known/ucp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50396 - "GET /.well-known/ucp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36024 - "GET /.well-known/ucp HTTP/1.1" 200 OK
+E0629 00:09:46.206002 136869189203776 ucp_implementation.py:127] Network error fetching profile from http://localhost:4300/profile/agent_profile.json: All connection attempts failed
+I0629 00:09:46.212179 136869189203776 checkout_service.py:154] Creating checkout session
+INFO:     127.0.0.1:36032 - "POST /checkout-sessions HTTP/1.1" 201 Created
+I0629 00:10:15.829114 136869189203776 checkout_service.py:624] Completing checkout session ce014b73-1d0a-4fad-94ca-f4a226b13e52
+E0629 00:10:15.903351 136869189203776 ucp_implementation.py:127] Network error fetching profile from http://localhost:4300/profile/agent_profile.json: All connection attempts failed
+I0629 00:10:15.904492 136869189203776 checkout_service.py:389] Updating checkout session ce014b73-1d0a-4fad-94ca-f4a226b13e52
+INFO:     127.0.0.1:36618 - "POST /checkout-sessions/ce014b73-1d0a-4fad-94ca-f4a226b13e52/complete HTTP/1.1" 402 Payment Required
+I0629 00:10:15.949225 136869189203776 checkout_service.py:450] Processing hierarchical fulfillment update for ce014b73-1d0a-4fad-94ca-f4a226b13e52
+I0629 00:10:15.961226 136869189203776 checkout_service.py:465] Request has 1 methods
+INFO:     127.0.0.1:36606 - "PUT /checkout-sessions/ce014b73-1d0a-4fad-94ca-f4a226b13e52 HTTP/1.1" 200 OK
+E0629 00:10:40.013712 136869189203776 ucp_implementation.py:127] Network error fetching profile from http://localhost:4300/profile/agent_profile.json: All connection attempts failed
+I0629 00:10:40.015679 136869189203776 checkout_service.py:389] Updating checkout session ce014b73-1d0a-4fad-94ca-f4a226b13e52
+I0629 00:10:40.035138 136869189203776 checkout_service.py:450] Processing hierarchical fulfillment update for ce014b73-1d0a-4fad-94ca-f4a226b13e52
+I0629 00:10:40.042287 136869189203776 checkout_service.py:465] Request has 1 methods
+I0629 00:10:40.047305 136869189203776 checkout_service.py:1051] Calculating options for country: US (dest_id: addr_1)
+I0629 00:10:40.047521 136869189203776 checkout_service.py:1058] Available destinations in method method_1: ['addr_1 (US)', 'addr_2 (US)']
+INFO:     127.0.0.1:60334 - "PUT /checkout-sessions/ce014b73-1d0a-4fad-94ca-f4a226b13e52 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35544 - "PUT /checkout-sessions/ce014b73-1d0a-4fad-94ca-f4a226b13e52 HTTP/1.1" 422 Unprocessable Content
+E0629 00:11:15.177844 136869189203776 ucp_implementation.py:127] Network error fetching profile from http://localhost:4300/profile/agent_profile.json: All connection attempts failed
+I0629 00:11:15.179057 136869189203776 checkout_service.py:389] Updating checkout session ce014b73-1d0a-4fad-94ca-f4a226b13e52
+I0629 00:11:15.185523 136869189203776 checkout_service.py:450] Processing hierarchical fulfillment update for ce014b73-1d0a-4fad-94ca-f4a226b13e52
+I0629 00:11:15.188726 136869189203776 checkout_service.py:465] Request has 1 methods
+INFO:     127.0.0.1:45510 - "PUT /checkout-sessions/ce014b73-1d0a-4fad-94ca-f4a226b13e52 HTTP/1.1" 200 OK
+E0629 00:11:34.125931 136869189203776 ucp_implementation.py:127] Network error fetching profile from http://localhost:4300/profile/agent_profile.json: All connection attempts failed
+I0629 00:11:34.126866 136869189203776 checkout_service.py:389] Updating checkout session ce014b73-1d0a-4fad-94ca-f4a226b13e52
+I0629 00:11:34.133864 136869189203776 checkout_service.py:450] Processing hierarchical fulfillment update for ce014b73-1d0a-4fad-94ca-f4a226b13e52
+I0629 00:11:34.136590 136869189203776 checkout_service.py:465] Request has 1 methods
+INFO:     127.0.0.1:52334 - "PUT /checkout-sessions/ce014b73-1d0a-4fad-94ca-f4a226b13e52 HTTP/1.1" 200 OK
+E0629 00:11:54.399549 136869189203776 ucp_implementation.py:127] Network error fetching profile from http://localhost:4300/profile/agent_profile.json: All connection attempts failed
+I0629 00:11:54.401699 136869189203776 checkout_service.py:389] Updating checkout session ce014b73-1d0a-4fad-94ca-f4a226b13e52
+I0629 00:11:54.416571 136869189203776 checkout_service.py:450] Processing hierarchical fulfillment update for ce014b73-1d0a-4fad-94ca-f4a226b13e52
+I0629 00:11:54.425096 136869189203776 checkout_service.py:465] Request has 1 methods
+I0629 00:11:54.432572 136869189203776 checkout_service.py:1051] Calculating options for country: IN (dest_id: temp_dest)
+I0629 00:11:54.432880 136869189203776 checkout_service.py:1058] Available destinations in method method_1: ['temp_dest (IN)']
+INFO:     127.0.0.1:53202 - "PUT /checkout-sessions/ce014b73-1d0a-4fad-94ca-f4a226b13e52 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35270 - "GET /.well-known/ucp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35278 - "GET /.well-known/ucp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60846 - "GET /.well-known/ucp HTTP/1.1" 200 OK
+I0629 00:21:05.857700 136869189203776 _client.py:1740] HTTP Request: GET http://localhost:4200/profile/agent_profile.json "HTTP/1.1 200 OK"
+W0629 00:21:05.875663 136869189203776 ucp_implementation.py:125] No webhook_url found in profile from http://localhost:4200/profile/agent_profile.json
+I0629 00:21:05.877998 136869189203776 checkout_service.py:154] Creating checkout session
+INFO:     127.0.0.1:46138 - "POST /checkout-sessions HTTP/1.1" 201 Created
+I0629 00:21:06.201742 136869189203776 _client.py:1740] HTTP Request: GET http://localhost:4200/profile/agent_profile.json "HTTP/1.1 200 OK"
+W0629 00:21:06.204202 136869189203776 ucp_implementation.py:125] No webhook_url found in profile from http://localhost:4200/profile/agent_profile.json
+I0629 00:21:06.204777 136869189203776 checkout_service.py:389] Updating checkout session babc676a-71eb-45c6-84d6-236c2f7e334e
+INFO:     127.0.0.1:46138 - "PUT /checkout-sessions/babc676a-71eb-45c6-84d6-236c2f7e334e HTTP/1.1" 409 Conflict
+I0629 00:21:06.399636 136869189203776 _client.py:1740] HTTP Request: GET http://localhost:4200/profile/agent_profile.json "HTTP/1.1 200 OK"
+W0629 00:21:06.400364 136869189203776 ucp_implementation.py:125] No webhook_url found in profile from http://localhost:4200/profile/agent_profile.json
+I0629 00:21:06.400673 136869189203776 checkout_service.py:389] Updating checkout session babc676a-71eb-45c6-84d6-236c2f7e334e
+INFO:     127.0.0.1:46138 - "PUT /checkout-sessions/babc676a-71eb-45c6-84d6-236c2f7e334e HTTP/1.1" 409 Conflict
+I0629 00:21:31.536062 136869189203776 _client.py:1740] HTTP Request: GET http://localhost:4200/profile/agent_profile.json "HTTP/1.1 200 OK"
+W0629 00:21:31.538174 136869189203776 ucp_implementation.py:125] No webhook_url found in profile from http://localhost:4200/profile/agent_profile.json
+I0629 00:21:31.538683 136869189203776 checkout_service.py:154] Creating checkout session
+INFO:     127.0.0.1:39686 - "POST /checkout-sessions HTTP/1.1" 201 Created
+I0629 00:21:31.645517 136869189203776 _client.py:1740] HTTP Request: GET http://localhost:4200/profile/agent_profile.json "HTTP/1.1 200 OK"
+W0629 00:21:31.646226 136869189203776 ucp_implementation.py:125] No webhook_url found in profile from http://localhost:4200/profile/agent_profile.json
+I0629 00:21:31.647225 136869189203776 checkout_service.py:389] Updating checkout session c9c84b75-a68b-4b72-8d5a-74ca62afba32
+I0629 00:21:31.655958 136869189203776 checkout_service.py:450] Processing hierarchical fulfillment update for c9c84b75-a68b-4b72-8d5a-74ca62afba32
+I0629 00:21:31.664462 136869189203776 checkout_service.py:465] Request has 1 methods
+INFO:     127.0.0.1:39686 - "PUT /checkout-sessions/c9c84b75-a68b-4b72-8d5a-74ca62afba32 HTTP/1.1" 200 OK
+I0629 00:21:31.724344 136869189203776 _client.py:1740] HTTP Request: GET http://localhost:4200/profile/agent_profile.json "HTTP/1.1 200 OK"
+W0629 00:21:31.725581 136869189203776 ucp_implementation.py:125] No webhook_url found in profile from http://localhost:4200/profile/agent_profile.json
+I0629 00:21:31.726202 136869189203776 checkout_service.py:389] Updating checkout session c9c84b75-a68b-4b72-8d5a-74ca62afba32
+I0629 00:21:31.732016 136869189203776 checkout_service.py:450] Processing hierarchical fulfillment update for c9c84b75-a68b-4b72-8d5a-74ca62afba32
+I0629 00:21:31.735604 136869189203776 checkout_service.py:465] Request has 1 methods
+INFO:     127.0.0.1:39686 - "PUT /checkout-sessions/c9c84b75-a68b-4b72-8d5a-74ca62afba32 HTTP/1.1" 200 OK
+I0629 00:21:59.603428 136869189203776 _client.py:1740] HTTP Request: GET http://localhost:4200/profile/agent_profile.json "HTTP/1.1 200 OK"
+W0629 00:21:59.605795 136869189203776 ucp_implementation.py:125] No webhook_url found in profile from http://localhost:4200/profile/agent_profile.json
+I0629 00:21:59.607365 136869189203776 checkout_service.py:154] Creating checkout session
+INFO:     127.0.0.1:54060 - "POST /checkout-sessions HTTP/1.1" 201 Created
+I0629 00:21:59.707101 136869189203776 _client.py:1740] HTTP Request: GET http://localhost:4200/profile/agent_profile.json "HTTP/1.1 200 OK"
+W0629 00:21:59.708741 136869189203776 ucp_implementation.py:125] No webhook_url found in profile from http://localhost:4200/profile/agent_profile.json
+I0629 00:21:59.709679 136869189203776 checkout_service.py:389] Updating checkout session 3bf3a0eb-ed00-4957-b472-8e7b0de83930
+I0629 00:21:59.714921 136869189203776 checkout_service.py:450] Processing hierarchical fulfillment update for 3bf3a0eb-ed00-4957-b472-8e7b0de83930
+I0629 00:21:59.718028 136869189203776 checkout_service.py:465] Request has 1 methods
+INFO:     127.0.0.1:54060 - "PUT /checkout-sessions/3bf3a0eb-ed00-4957-b472-8e7b0de83930 HTTP/1.1" 200 OK
+I0629 00:21:59.763228 136869189203776 _client.py:1740] HTTP Request: GET http://localhost:4200/profile/agent_profile.json "HTTP/1.1 200 OK"
+W0629 00:21:59.764112 136869189203776 ucp_implementation.py:125] No webhook_url found in profile from http://localhost:4200/profile/agent_profile.json
+I0629 00:21:59.764592 136869189203776 checkout_service.py:389] Updating checkout session 3bf3a0eb-ed00-4957-b472-8e7b0de83930
+I0629 00:21:59.769152 136869189203776 checkout_service.py:450] Processing hierarchical fulfillment update for 3bf3a0eb-ed00-4957-b472-8e7b0de83930
+I0629 00:21:59.771445 136869189203776 checkout_service.py:465] Request has 1 methods
+INFO:     127.0.0.1:54060 - "PUT /checkout-sessions/3bf3a0eb-ed00-4957-b472-8e7b0de83930 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45450 - "GET /.well-known/ucp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45452 - "GET /.well-known/ucp HTTP/1.1" 200 OK
+I0629 00:22:32.479676 136869189203776 _client.py:1740] HTTP Request: GET http://localhost:4200/profile/agent_profile.json "HTTP/1.1 200 OK"
+W0629 00:22:32.481323 136869189203776 ucp_implementation.py:125] No webhook_url found in profile from http://localhost:4200/profile/agent_profile.json
+I0629 00:22:32.483101 136869189203776 checkout_service.py:154] Creating checkout session
+INFO:     127.0.0.1:47208 - "POST /checkout-sessions HTTP/1.1" 201 Created
+I0629 00:22:32.586706 136869189203776 _client.py:1740] HTTP Request: GET http://localhost:4200/profile/agent_profile.json "HTTP/1.1 200 OK"
+W0629 00:22:32.587668 136869189203776 ucp_implementation.py:125] No webhook_url found in profile from http://localhost:4200/profile/agent_profile.json
+I0629 00:22:32.588219 136869189203776 checkout_service.py:389] Updating checkout session 2e8a2ad7-ba3e-4417-8812-9deab42f94f9
+I0629 00:22:32.595494 136869189203776 checkout_service.py:450] Processing hierarchical fulfillment update for 2e8a2ad7-ba3e-4417-8812-9deab42f94f9
+I0629 00:22:32.599169 136869189203776 checkout_service.py:465] Request has 1 methods
+INFO:     127.0.0.1:47208 - "PUT /checkout-sessions/2e8a2ad7-ba3e-4417-8812-9deab42f94f9 HTTP/1.1" 200 OK
+I0629 00:22:32.644989 136869189203776 _client.py:1740] HTTP Request: GET http://localhost:4200/profile/agent_profile.json "HTTP/1.1 200 OK"
+W0629 00:22:32.646354 136869189203776 ucp_implementation.py:125] No webhook_url found in profile from http://localhost:4200/profile/agent_profile.json
+I0629 00:22:32.647129 136869189203776 checkout_service.py:389] Updating checkout session 2e8a2ad7-ba3e-4417-8812-9deab42f94f9
+I0629 00:22:32.652025 136869189203776 checkout_service.py:450] Processing hierarchical fulfillment update for 2e8a2ad7-ba3e-4417-8812-9deab42f94f9
+I0629 00:22:32.656070 136869189203776 checkout_service.py:465] Request has 1 methods
+INFO:     127.0.0.1:47208 - "PUT /checkout-sessions/2e8a2ad7-ba3e-4417-8812-9deab42f94f9 HTTP/1.1" 200 OK
+I0629 00:22:32.701088 136869189203776 _client.py:1740] HTTP Request: GET http://localhost:4200/profile/agent_profile.json "HTTP/1.1 200 OK"
+W0629 00:22:32.701864 136869189203776 ucp_implementation.py:125] No webhook_url found in profile from http://localhost:4200/profile/agent_profile.json
+I0629 00:22:32.702244 136869189203776 checkout_service.py:389] Updating checkout session 2e8a2ad7-ba3e-4417-8812-9deab42f94f9
+I0629 00:22:32.709604 136869189203776 checkout_service.py:450] Processing hierarchical fulfillment update for 2e8a2ad7-ba3e-4417-8812-9deab42f94f9
+I0629 00:22:32.712171 136869189203776 checkout_service.py:465] Request has 1 methods
+I0629 00:22:32.714522 136869189203776 checkout_service.py:1051] Calculating options for country: IN (dest_id: temp_dest)
+I0629 00:22:32.714722 136869189203776 checkout_service.py:1058] Available destinations in method method_1: ['temp_dest (IN)']
+INFO:     127.0.0.1:47208 - "PUT /checkout-sessions/2e8a2ad7-ba3e-4417-8812-9deab42f94f9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37606 - "GET /.well-known/ucp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37620 - "GET /.well-known/ucp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40546 - "GET /.well-known/ucp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39634 - "GET /.well-known/ucp HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50870 - "GET /.well-known/ucp HTTP/1.1" 200 OK
