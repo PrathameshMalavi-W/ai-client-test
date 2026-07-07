@@ -798,7 +798,8 @@ class CheckoutService:
         checkout_id=checkout.id,
         permalink_url=checkout.order.permalink_url,
         line_items=order_line_items,
-        totals=[total_resp.Total(**t.model_dump()) for t in checkout.totals],
+        currency=checkout.currency,
+        totals=[t.model_dump() for t in getattr(checkout.totals, "root", checkout.totals)],
         fulfillment=OrderFulfillment(expectations=expectations, events=[]),
       )
 
@@ -1134,6 +1135,11 @@ class CheckoutService:
                   (t.amount for t in selected_opt.totals if t.type == "total"),
                   0,
                 )
+                
+                # Extract integer from SignedAmount if needed
+                if hasattr(opt_total, "root"):
+                    opt_total = opt_total.root
+                
                 grand_total += opt_total
                 checkout.totals.append(
                   TotalResponse(type="fulfillment", amount=opt_total)

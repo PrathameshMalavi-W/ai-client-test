@@ -1,9 +1,10 @@
-import { Component, effect, inject } from '@angular/core';
+import { Component, ElementRef, ViewChild, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AgentCommunicationService } from './services/agent-communication.service';
 import { MerchantRegistryService } from './services/merchant-registry.service';
 import { RuntimeConfigService } from './services/runtime-config.service';
+import { GeminiService } from './services/gemini.service';
 import {
   Checkout,
   CheckoutLineItem,
@@ -12,11 +13,12 @@ import {
   UcpCapability,
   UcpServiceBinding
 } from './models/types';
+import { MerchantDialogComponent } from './components/merchant-dialog/merchant-dialog.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MerchantDialogComponent],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css']
 })
@@ -25,8 +27,15 @@ export class AppComponent {
   agent = inject(AgentCommunicationService);
   runtimeConfig = inject(RuntimeConfigService);
 
+  /** Exposed so the template can access model list and selected model */
+  gemini = inject(GeminiService);
+
+  /** Reference to the chat scroll container used for auto-scrolling. */
+  @ViewChild('chatScroll') chatScrollRef?: ElementRef<HTMLDivElement>;
+
   userInput = '';
   isDiscovering = false;
+  isMerchantDialogOpen = false;
 
   constructor() {
     effect(() => {
@@ -34,6 +43,14 @@ export class AppComponent {
       if (activeMerchant) {
         this.discover(activeMerchant);
       }
+    });
+
+    // Auto-scroll to the bottom of the chat whenever messages change or loading state changes.
+    // Uses setTimeout(0) to let Angular finish rendering the new DOM before scrolling.
+    effect(() => {
+      this.agent.messages();
+      this.agent.isLoading();
+      setTimeout(() => this.scrollChatToBottom(), 0);
     });
   }
 
@@ -48,8 +65,21 @@ export class AppComponent {
     this.registry.setActive(value);
   }
 
+  openMerchantDialog() {
+    this.isMerchantDialogOpen = true;
+  }
+
+  closeMerchantDialog() {
+    this.isMerchantDialogOpen = false;
+  }
+
   updateGeminiApiKey(value: string) {
     this.runtimeConfig.setGeminiApiKey(value);
+  }
+
+  onModelChange(event: Event) {
+    const value = (event.target as HTMLSelectElement).value;
+    this.gemini.setModel(value);
   }
 
   async sendMessage() {
@@ -60,6 +90,10 @@ export class AppComponent {
     const text = this.userInput.trim();
     this.userInput = '';
     await this.agent.sendMessage(this.registry.activeMerchant(), text);
+  }
+
+  clearChat() {
+    this.agent.clearChat();
   }
 
   async addToCheckout(product: Product) {
@@ -164,19 +198,18 @@ export class AppComponent {
   }
 
   productImage(product: Product) {
-    if (product.imageUrl?.startsWith('http')) {
+    if (product.imageUrl?.startsWith('http') && !product.imageUrl.includes('example.com')) {
       return product.imageUrl;
     }
-
-    return this.placeholderImage(product.title, '#f59e0b', '#fb7185');
+    // Use the static no-product placeholder from public/ when no image URL is available
+    return '/no-poduct-image.png';
   }
 
   checkoutItemImage(lineItem: CheckoutLineItem) {
-    if (lineItem.item.image_url?.startsWith('http')) {
+    if (lineItem.item.image_url?.startsWith('http') && !lineItem.item.image_url.includes('example.com')) {
       return lineItem.item.image_url;
     }
-
-    return this.placeholderImage(lineItem.item.title, '#0f766e', '#14b8a6');
+    return '/no-poduct-image.png';
   }
 
   paymentMethodLabel(method: PaymentMethod) {
@@ -251,5 +284,16 @@ export class AppComponent {
         <text x="48" y="210" fill="white" font-size="34" font-family="Segoe UI, Arial, sans-serif" font-weight="700">${encodedTitle}</text>
       </svg>`
     )}`;
+  }
+
+  /**
+   * Scrolls the chat container to the very bottom.
+   * Called automatically whenever messages or loading state changes.
+   */
+  private scrollChatToBottom() {
+    if (this.chatScrollRef?.nativeElement) {
+      const el = this.chatScrollRef.nativeElement;
+      el.scrollTop = el.scrollHeight;
+    }
   }
 }

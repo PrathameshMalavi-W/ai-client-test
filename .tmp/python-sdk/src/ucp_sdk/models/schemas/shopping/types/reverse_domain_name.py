@@ -18,10 +18,14 @@
 
 from __future__ import annotations
 
-from pydantic import ConfigDict, Field, RootModel
+from pydantic import ConfigDict, Field, RootModel, model_serializer
 
 
 class ReverseDomainName(RootModel[str]):
+    @model_serializer(mode="plain")
+    def serialize_model(self) -> str:
+        return self.root
+
     model_config = ConfigDict(
         frozen=True,
     )

@@ -20,27 +20,45 @@
           placeholder="Paste a Gemini API key for REST orchestration" />
       </label>
 
-      <label class="merchant-picker">
-        <span>Merchant</span>
-        <select [value]="registry.activeMerchant().id" (change)="onMerchantChange($event)">
-          <option *ngFor="let merchant of registry.merchants()" [value]="merchant.id">
-            {{ merchant.name }}
-          </option>
-        </select>
-      </label>
+      <div class="header-row">
+        <label class="merchant-picker">
+          <div class="merchant-picker-header" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+            <span>Merchant</span>
+            <button class="edit-btn" (click)="openMerchantDialog()">Edit</button>
+          </div>
+          <select [value]="registry.activeMerchant().id" (change)="onMerchantChange($event)">
+            <option *ngFor="let merchant of registry.merchants()" [value]="merchant.id">
+              {{ merchant.name }}
+            </option>
+          </select>
+        </label>
+
+        <label class="model-picker" *ngIf="runtimeConfig.geminiApiKey()">
+          <span>Gemini Model</span>
+          <select [value]="gemini.selectedModel().id" (change)="onModelChange($event)">
+            <option *ngFor="let model of gemini.models" [value]="model.id">
+              {{ model.label }}
+              {{ model.tier === 'free' ? '(Free)' : model.tier === 'cheap' ? '(Cheap)' : model.tier === 'costly' ? '(Costly $$)' : '(Standard)' }}
+            </option>
+          </select>
+        </label>
+      </div>
     </div>
   </header>
 
   <div class="main-grid">
     <section class="chat-panel">
-      <div class="chat-scroll">
+      <div class="chat-scroll" #chatScroll>
         <div class="message assistant welcome">
           <div class="avatar">AI</div>
           <div class="content-stack">
             <div class="bubble">
-              This client acts like a UCP platform client: it discovers merchant capabilities,
-              sends its platform profile in the `UCP-Agent` header, and renders catalog, checkout,
-              fulfillment, and payment UI directly from merchant UCP responses.
+              Welcome to the <strong>Universal Commerce Playground</strong>! I'm your AI shopping assistant.
+              <br/><br/>
+              I can help you browse products, manage your cart, and complete your checkout directly within this chat interface.
+              <br/><br/>
+              Try asking: <em>"show me products"</em>, <em>"I want roses"</em>, or click
+              <strong>Add to Checkout</strong> on any product below.
             </div>
           </div>
         </div>
@@ -199,16 +217,31 @@
             </section>
           </div>
         </div>
+        <!-- Typing / loading indicator: shown while the client is waiting for a merchant or AI response -->
+        <div class="message assistant loading-message" *ngIf="agent.isLoading()">
+          <div class="avatar">AI</div>
+          <div class="content-stack">
+            <div class="bubble typing-bubble">
+              <span class="typing-text">{{ agent.loadingText() }}</span>
+              <span class="typing-dots">
+                <span></span><span></span><span></span>
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="composer">
+        <button type="button" class="clear-btn" (click)="clearChat()" title="Clear Chat">Clear</button>
         <input
           type="text"
           [(ngModel)]="userInput"
-          (keyup.enter)="sendMessage()"
+          (keyup.enter)="!agent.isLoading() && sendMessage()"
+          [disabled]="agent.isLoading()"
           placeholder="Ask for products, checkout, or payment..." />
-        <button type="button" (click)="sendMessage()" [disabled]="!userInput.trim()">
-          Send
+        <button type="button" (click)="sendMessage()" [disabled]="!userInput.trim() || agent.isLoading()">
+          <span *ngIf="!agent.isLoading()">Send</span>
+          <span *ngIf="agent.isLoading()">···</span>
         </button>
       </div>
     </section>
@@ -302,32 +335,33 @@
       </section>
 
       <section class="context-card note" *ngIf="registry.activeMerchant().type === 'rest'">
-        <div class="context-header neutral">How The REST Client Behaves</div>
+        <div class="context-header neutral">REST API Orchestration</div>
         <div class="context-body">
           <p>
-            The REST client now stays capability-driven: it discovers catalog, checkout, fulfillment,
-            and payment handler metadata from the merchant profile and uses those merchant responses as
-            the source of truth.
+            This merchant exposes a direct <strong>REST API</strong>. Your AI Client acts as the orchestrator.
           </p>
           <p>
-            Checkout state lives on the merchant server. The client keeps a local snapshot so it can render
-            the latest checkout and send the next UCP update, including freeform delivery-address messages.
+            Using your Gemini API key, the client translates your natural language requests into direct HTTP calls to the merchant's endpoints (like <code>/products</code> and <code>/checkout</code>) based on their advertised UCP capabilities.
           </p>
         </div>
       </section>
 
       <section class="context-card note" *ngIf="registry.activeMerchant().type === 'a2a'">
-        <div class="context-header neutral">Why the A2A popup was missing</div>
+        <div class="context-header neutral">Agent-to-Agent (A2A)</div>
         <div class="context-body">
           <p>
-            The old Angular flow called `/rpc` with a custom `chat` method, but the sample merchant expects A2A `message/send`
-            JSON-RPC plus the `UCP-Agent` profile header.
+            This merchant provides its own AI agent via an <strong>A2A (Agent-to-Agent)</strong> connection.
           </p>
           <p>
-            The client now follows the same structured `parts[]` flow as the sample React chat client.
+            Instead of making direct API calls, this client forwards your messages to the merchant's agent. The merchant's agent handles the orchestration and replies with structured UI components for this client to render.
           </p>
         </div>
       </section>
     </aside>
   </div>
 </div>
+
+<app-merchant-dialog 
+  *ngIf="isMerchantDialogOpen" 
+  (closeDialog)="closeMerchantDialog()">
+</app-merchant-dialog>

@@ -1,139 +1,175 @@
 # UCP Angular AI Platform Client
 
-This Angular app is a mock AI platform for testing Universal Commerce Protocol
-(UCP) merchants over REST and A2A. It is meant to behave like a platform
-consumer, not like a hardcoded storefront.
+A mock AI platform client that demonstrates the **Universal Commerce Protocol (UCP)** by acting exactly like Google Assistant or ChatGPT would when shopping on a UCP-compliant merchant.
+
+> 📖 For a full technical deep-dive into UCP architecture, REST vs A2A, SpringBoot implementation guidance, and end-to-end request flows, see **[ARCHITECTURE.md](./ARCHITECTURE.md)**.
+
+---
 
 ## What This Client Does
 
-- Discovers a merchant profile from `/.well-known/ucp`
-- Advertises its own platform profile from `/profile/agent_profile.json`
-- Sends the platform profile URL in the `UCP-Agent` header
-- Computes the expected local capability intersection
-- Lets the merchant remain authoritative for checkout state
-- Renders catalog, checkout, fulfillment, and payment UI from merchant UCP
-  responses
+This is a **UCP platform client** (not a storefront). It plays the role of the AI assistant / shopping app that talks to merchants on the user's behalf:
 
-## Protocol Model
+| Action | How It Works |
+|--------|-------------|
+| **Discovery** | `GET merchant_url/.well-known/ucp` → reads merchant's capabilities |
+| **Capability Negotiation** | Computes intersection of platform + merchant capabilities |
+| **Identity** | Sends `UCP-Agent: profile="http://localhost:4200/profile/agent_profile.json"` on every request |
+| **Catalog Search** | `POST /catalog/search` with natural language query |
+| **Checkout** | `POST /checkout-sessions` + `PUT /checkout-sessions/{id}` |
+| **Payment** | `POST /checkout-sessions/{id}/complete` with mock payment token |
+| **A2A** | `POST /` with `message/send` JSON-RPC 2.0 for AI agent merchants |
 
-UCP uses a `server-selects` negotiation model.
+---
 
-- The business is authoritative for the active capability set.
-- The platform should still validate the business profile, fetch schemas, and
-  compute the expected intersection locally.
-- This client does both:
-  - The merchant remains the source of truth.
-  - The UI only drives capabilities that appear in the local intersection.
+## Quick Start
 
-In practice:
+### 1. Start the Python UCP Server (REST merchant)
 
-- Merchant profile: what the business exposes
-- Platform profile: what this AI client can consume/render
-- Negotiated capabilities: the mutually compatible set both sides share
-
-Cart and checkout state are server-owned. The Angular app keeps only a local
-snapshot of the latest merchant checkout so it can render the current state and
-send the next UCP mutation.
-
-## Platform Profile
-
-The platform profile lives at:
-
-```text
-http://localhost:4200/profile/agent_profile.json
+```bash
+cd /home/pratham/poc/ucp-sample-implementation/rest/python
+./start.sh
+# Server runs at http://localhost:8182
 ```
 
-It intentionally advertises platform capabilities the client can actually
-consume, instead of pretending the browser app hosts merchant-facing UCP
-endpoints.
-
-## Runtime Gemini API Key
-
-The REST orchestration flow uses Gemini for shopper-intent planning and
-freeform address parsing.
-
-You no longer need to hardcode the API key in `src/environments/environment.ts`.
-Enter it in the password-style field in the app header. The value is stored in
-browser local storage for local development.
-
-## How To Start
+### 2. Start the Angular Client
 
 ```bash
 cd /home/pratham/poc/ucp-angular-client
 npm install
 npm start
+# Client runs at http://localhost:4200
 ```
 
-Open:
+### 3. Open the App
 
-```text
-http://localhost:4200
+Navigate to `http://localhost:4200`. The app will automatically discover the flower shop's UCP profile.
+
+---
+
+## Using the Chat Interface
+
+### Without a Gemini API Key (Direct Mode)
+
+Type these commands and the client will call the appropriate UCP endpoints directly:
+
+| What you type | What happens |
+|--------------|--------------|
+| `show me products` | `POST /catalog/search` |
+| `I want roses` | `POST /catalog/search?q=roses` |
+| `show my cart` | Displays current checkout |
+| `pay` | Starts payment flow |
+| `complete` | Completes the checkout |
+
+### With a Gemini API Key (AI-Orchestrated Mode)
+
+Enter your key in the header field. The client will use Gemini to understand natural language and plan UCP actions:
+
+- `"I'd like to order 2 red roses for my friend in Mumbai"` → searches catalog, then guides through checkout
+- `"What's the cheapest flower arrangement you have?"` → catalog search with price intent
+
+---
+
+## Switching Merchants
+
+Use the **Merchant** dropdown in the header to switch between:
+
+| Merchant | Type | Port | Requirements |
+|----------|------|------|-------------|
+| Flower Shop | REST | 8182 | Run `./start.sh` in `rest/python/` |
+| Cymbal Retail | A2A | 10999 | Run `uv run business_agent` in `a2a/business_agent/` + Gemini API key |
+
+---
+
+## Architecture
+
+### Key Files
+
+```
+src/app/
+├── services/
+│   ├── agent-communication.service.ts  ← Core client logic (1700+ lines)
+│   │   ├── discover()                  ← Fetches merchant UCP profile
+│   │   ├── sendMessage()               ← Routes to REST or A2A handler
+│   │   ├── handleRestRequest()         ← Gemini planning or direct keyword routing
+│   │   ├── directRestFallback()        ← No-key keyword routing mode
+│   │   ├── sendA2AMessage()            ← A2A JSON-RPC message/send
+│   │   ├── upsertRestCheckout()        ← Create/update REST checkout
+│   │   └── completeRestCheckout()      ← Process payment via REST
+│   ├── gemini.service.ts               ← Gemini API for NL orchestration
+│   ├── merchant-registry.service.ts    ← Configured merchants list
+│   └── runtime-config.service.ts       ← Gemini key from localStorage
+├── models/types.ts                     ← TypeScript interfaces (UCP types)
+├── utils/ucp-profile.ts                ← Profile normalization + capability intersection
+└── data/mock-payment-methods.ts        ← Mock Visa/Mastercard payment tokens
+
+public/
+├── profile/agent_profile.json          ← This client's UCP profile (capabilities)
+└── no-poduct-image.png                 ← Fallback product image
 ```
 
-## Merchant Setup
+### How Capability Negotiation Works
 
-This client expects a merchant server to already exist.
+```typescript
+// After fetching the merchant's profile:
+const merchantCapabilities = ["checkout", "fulfillment", "catalog.search"];
+const clientCapabilities   = ["checkout", "fulfillment", "catalog.search", "buyer_consent"];
+const negotiated           = intersectCapabilities(client, merchant);
+// = ["checkout", "fulfillment", "catalog.search"]
 
-For the local sample repos:
-
-- REST sample merchant: `../ucp-sample-implementation/rest/python/server`
-- A2A sample merchant: `../ucp-sample-implementation/a2a`
-
-The current Angular merchant registry points to:
-
-- REST: `http://localhost:8183`
-- A2A: `http://localhost:10999`
-
-## Testing Your Own UCP Merchant
-
-To test your own merchant implementation:
-
-1. Keep your merchant profile and schemas aligned with the official UCP naming
-   and version rules.
-2. Point the Angular merchant registry at your merchant base URL.
-3. Make sure your merchant advertises the capabilities you want the platform to
-   use.
-4. Use this client to verify discovery, negotiation, checkout, fulfillment, and
-   payment rendering end to end.
-
-## Reference Sources
-
-This client should be developed and checked against these local sources:
-
-- Official protocol docs: `/home/pratham/poc/ucp-official/`
-- Schema composition and validation tool: `/home/pratham/poc/ucp-schema/`
-- Conformance tests: `/home/pratham/poc/conformance/`
-
-Recommended workflow:
-
-```bash
-cd /home/pratham/poc/ucp-schema
+// The client only drives features in the negotiated set.
+// e.g., buyer_consent form won't show because merchant doesn't support it.
 ```
 
-Use `ucp-schema` to inspect schema composition and validate payloads.
+### UCP-Agent Header
 
-```bash
-cd /home/pratham/poc/conformance
+Every request to the merchant includes:
+```
+UCP-Agent: profile="http://localhost:4200/profile/agent_profile.json"; version="2026-01-23"
 ```
 
-Use the conformance suite against your merchant to catch protocol violations
-before demoing with this client.
+The merchant reads this, fetches the client profile, and runs its own capability negotiation server-side.
 
-## What This Client Is Not
+---
 
-- It is not the merchant.
-- It is not the source of truth for cart or checkout state.
-- It should not hardcode a product catalog for REST flows.
-- It should not invent capabilities outside the business/platform intersection.
+## Testing Against Your Own UCP Server
 
-## Current Scope
+1. Add your server to `merchant-registry.service.ts`:
+   ```typescript
+   {
+     id: 'my-springboot-server',
+     name: 'My SpringBoot UCP Server',
+     url: 'http://localhost:8080',
+     type: 'rest'
+   }
+   ```
 
-- REST discovery and checkout orchestration
-- REST catalog search for capability-driven product lookup
-- Merchant-driven fulfillment selection
-- Mock payment instrument submission for local testing
-- A2A message/send integration for the sample agent flow
+2. Ensure your server exposes `GET /.well-known/ucp` with a valid UCP profile
 
-If you replace the sample merchant with a real brand-specific UCP layer, this
-client should still work as a platform test harness as long as the merchant
-follows the UCP profile, capability, schema, and transport contracts.
+3. Run the conformance tests first:
+   ```bash
+   cd /home/pratham/poc/conformance
+   python -m pytest . --server-url=http://localhost:8080 -v
+   ```
+
+4. Use this Angular client as a visual integration test harness
+
+---
+
+## What This Client Is NOT
+
+- Not the merchant — it never owns product/checkout state
+- Not a real Credential Provider — uses hardcoded mock payment tokens
+- Not production-ready — CORS, security, and auth are all dev-only
+
+---
+
+## Reference
+
+| Resource | Location |
+|----------|----------|
+| UCP Specification | `../ucp-official/` or https://ucp.dev |
+| Schema definitions | `../ucp-schema/` |
+| Conformance tests | `../conformance/` |
+| Sample implementations | `../ucp-sample-implementation/` |
+| Architecture deep-dive | `./ARCHITECTURE.md` |
